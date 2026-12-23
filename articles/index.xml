@@ -6,22 +6,22 @@
       version="2.0">
 <channel>
 <title>Articles by Georgios Lamprou</title>
-<link>https://labs.georgioslamprou.gr/articles/</link>
-<atom:link href="https://labs.georgioslamprou.gr/articles/index.xml" rel="self" type="application/rss+xml"/>
+<link>https://lamprou.eu/articles/</link>
+<atom:link href="https://lamprou.eu/articles/index.xml" rel="self" type="application/rss+xml"/>
 <description>Applied machine learning, reliable data products, and technical leadership.</description>
 <generator>quarto-1.9.38</generator>
 <lastBuildDate>Wed, 29 Jul 2026 21:00:00 GMT</lastBuildDate>
 <item>
   <title>Thoughts on domain experts</title>
   <dc:creator>Georgios Lamprou</dc:creator>
-  <link>https://labs.georgioslamprou.gr/articles/thoughts-on-domain-experts.html</link>
+  <link>https://lamprou.eu/articles/thoughts-on-domain-experts.html</link>
   <description><![CDATA[ 
 
 
 
 
 
-<p><img src="https://labs.georgioslamprou.gr/articles/images/thoughts-on-domain-experts.png" class="img-fluid"></p>
+<p><img src="https://lamprou.eu/articles/images/thoughts-on-domain-experts.png" class="img-fluid"></p>
 <section id="software-starts-with-a-problem" class="level2">
 <h2 class="anchored" data-anchor-id="software-starts-with-a-problem">Software starts with a problem</h2>
 <p>A software product is primarily an attempt to solve a problem. The problem may exist within an internal business operation or it can be an unsolved need of the people as a whole. Of course, solving one problem can create others and social media is such an example. This is, however, a topic for another article.</p>
@@ -58,9 +58,9 @@
   <category>Opinion</category>
   <category>Product Thinking</category>
   <category>Data Science</category>
-  <guid>https://labs.georgioslamprou.gr/articles/thoughts-on-domain-experts.html</guid>
+  <guid>https://lamprou.eu/articles/thoughts-on-domain-experts.html</guid>
   <pubDate>Wed, 29 Jul 2026 21:00:00 GMT</pubDate>
-  <media:content url="https://labs.georgioslamprou.gr/articles/images/thoughts-on-domain-experts.png" medium="image" type="image/png" height="81" width="144"/>
+  <media:content url="https://lamprou.eu/articles/images/thoughts-on-domain-experts.png" medium="image" type="image/png" height="81" width="144"/>
 </item>
 </channel>
 </rss>
