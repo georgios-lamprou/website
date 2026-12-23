@@ -1,6 +1,6 @@
 # Georgios Lamprou — Labs
 
-Source for the Quarto website intended for `https://labs.georgioslamprou.gr`.
+Source for the Quarto website intended for `https://lamprou.eu`.
 
 ## Local development
 

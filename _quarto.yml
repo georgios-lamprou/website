@@ -10,7 +10,7 @@ project:
 
 website:
   description: "Articles and reflections on data science, AI and technology."
-  site-url: "https://labs.georgioslamprou.gr"
+  site-url: "https://lamprou.eu"
   draft-mode: gone
   search: false
   navbar:
@@ -30,7 +30,7 @@ website:
         href: "https://www.linkedin.com/in/georgioslamprou/"
         aria-label: "Georgios Lamprou on LinkedIn"
       - icon: envelope
-        href: "mailto:contact@georgioslamprou.gr"
+        href: "mailto:contact@lamprou.eu"
         aria-label: "Email Georgios Lamprou"
   page-footer:
     border: false
