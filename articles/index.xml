@@ -10,7 +10,349 @@
 <atom:link href="https://lamprou.eu/articles/index.xml" rel="self" type="application/rss+xml"/>
 <description>Applied machine learning, reliable data products, and technical leadership.</description>
 <generator>quarto-1.9.38</generator>
-<lastBuildDate>Wed, 29 Jul 2026 21:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 28 Dec 2026 22:00:00 GMT</lastBuildDate>
+<item>
+  <title>Designing my personal e-mail infrastructure</title>
+  <dc:creator>Georgios Lamprou</dc:creator>
+  <link>https://lamprou.eu/articles/email-infrastructure.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<style>
+/* Only the diagrams in this article. Follow the active Quarto theme. */
+.mail-figure {
+  --mail-paper: var(--bs-body-bg, var(--mermaid-bg-color));
+  --mail-ink: var(--bs-body-color, var(--mermaid-fg-color));
+  --mail-accent: var(--bs-primary, var(--mermaid-label-fg-color));
+  --mail-line: var(--bs-secondary, var(--mermaid-edge-color));
+}
+.mail-figure svg {
+  --mermaid-fg-color--lightest: var(--mail-paper);
+  background: transparent !important;
+}
+.mail-figure .cluster > rect {
+  fill: transparent !important;
+  stroke: var(--mail-line) !important;
+}
+.mail-figure .node rect, .mail-figure .node circle,
+.mail-figure .node polygon, .mail-figure .node .label-container {
+  fill: transparent !important;
+  stroke: var(--mail-accent) !important;
+}
+.mail-figure .edgeLabel rect, .mail-figure rect.labelBkg {
+  fill: var(--mail-paper) !important;
+  opacity: 1 !important;
+}
+.mail-figure .edgeLabel, .mail-figure .edgeLabel span,
+.mail-figure .edgeLabel p, .mail-figure .labelBkg {
+  background-color: var(--mail-paper) !important;
+}
+.mail-figure svg text, .mail-figure svg tspan, .mail-figure svg span, .mail-figure svg p {
+  fill: var(--mail-ink) !important;
+  color: var(--mail-ink) !important;
+}
+.mail-figure .flowchart-link, .mail-figure marker path { stroke: var(--mail-line) !important; }
+.mail-figure marker path { fill: var(--mail-line) !important; }
+</style>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://lamprou.eu/articles/images/email-infrastructure.jpg" class="preview-image img-fluid figure-img" alt="Seven green and cream mailboxes numbered from 7 to 1."></p>
+<figcaption>Photo by <a href="https://commons.wikimedia.org/wiki/File:Mailboxes_-_A_Numbers_Game_%28Unsplash%29.jpg">Jerry Kiesewetter</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></figcaption>
+</figure>
+</div>
+<section id="motivation" class="level2">
+<h2 class="anchored" data-anchor-id="motivation">Motivation</h2>
+<p>Our digital identity nowadays is really just the sum of the digital services we use. We are our social media accounts and our webmail address for the most part. Compare this with our physical identity. Are we just the groups we belong to and the letters we exchange? In the physical world, we are primarily individuals. We are at the centre of our world and everything else around us is a matter of choice.</p>
+<div class="mail-figure">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+    D((Individual)) --&gt; A["Social groups"]
+    D --&gt; B["Correspondence"]
+    D --&gt; C["Other activities"]
+    classDef default fill:transparent,stroke-width:1.5px
+</pre>
+</div>
+<p></p><figcaption> The individual chooses which groups to join and whom to write to.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<div class="mail-figure">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+    A["Social media"] --&gt; D(("Digital identity"))
+    B["Webmail"] --&gt; D
+    C["Other digital services"] --&gt; D
+    classDef default fill:transparent,stroke-width:1.5px
+</pre>
+</div>
+<p></p><figcaption> Online, these services are often how others identify us.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>Identity is important for many reasons. Without it, there can be no independence, no rights, no ownership. I am not claiming here that personal identity is completely absent in the digital world. On many platforms, we need to provide our phone number and sometimes even biometric data and identification documents. I am claiming that we depend on private platforms to identify one another and interact. If my e-mail address is on my provider’s domain and the provider disappears, I may lose the address people have had in their contact lists for years.</p>
+<p>In fact, the provider doesn’t even have to disappear. I might simply want to leave.</p>
+<p>With that in mind, I tried to figure out what would work for me. Below I present some of the decisions I made and their associated trade-offs.</p>
+</section>
+<section id="domain-ownership" class="level2">
+<h2 class="anchored" data-anchor-id="domain-ownership">Domain ownership</h2>
+<p>The starting point was having my own domain. Which domain should I buy and where should I buy it from? For the purposes of this article, we mainly care about the second-level domain (SLD) and the top-level domain (TLD). Take <code>johndoe.com</code>, for instance.</p>
+<div class="mail-figure">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+    A["johndoe (SLD)"] --- B[".com (TLD)"]
+    classDef default fill:transparent,stroke-width:1.5px
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>For the SLD, you can use your full name (e.g.&nbsp;<code>johndoe</code>). That may make the most sense conceptually. But what if it is too long? What would you use for the local part of your e-mail address, i.e.&nbsp;the part before the <code>@</code>? <code>john@johndoe.com</code> introduces duplication. Another option is to combine your first initial with your last name (e.g.&nbsp;<code>jdoe</code>). However, I don’t find <code>john@jdoe.com</code> particularly elegant either.</p>
+<p>I would go with just the last name, subject to availability. It has a minor conceptual weakness, since the last name can identify an entire family, but I think <code>john@doe.com</code> is worth that compromise.</p>
+<p>For a given TLD, this is the order in which I would try the three options.</p>
+<div class="mail-figure">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+    S{"Surname available?"}
+    S --&gt;|Yes| A["Use doe"]
+    S --&gt;|No| L{"Full name too long?"}
+    L --&gt;|Yes| B["Try jdoe, then johndoe"]
+    L --&gt;|No| C["Try johndoe, then jdoe"]
+    classDef default fill:transparent,stroke-width:1.5px
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>As for the TLD, the most obvious choices to me are <code>.gr</code> and <code>.eu</code>. Of course, <code>doe.com</code> might be available but <code>doe.gr</code> might not. Given the choice between <code>johndoe.gr</code> and <code>doe.com</code>, I would go with <code>johndoe.gr</code>.</p>
+<p>But what if none of the names I have in mind are available under either <code>.gr</code> or <code>.eu</code>? I would then try <code>.com</code> and, failing that, <code>.xyz</code>. One consideration here is how easy it would be to give someone my e-mail address over the phone. How many times would I have to repeat it?</p>
+<p>For each TLD, I would check my eligibility and try the names on my list in the order above. Only after exhausting these options would I consider another TLD.</p>
+<div class="mail-figure">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+    D1{"Any .gr or .eu name available?"}
+    D1 --&gt;|No| D2{"Any .com name available?"}
+    D2 --&gt;|No| D3{"Any .xyz name available?"}
+    D3 --&gt;|No| R["Other TLD"]
+    D1 --&gt;|Yes| A["Choose an available name"]
+    D2 --&gt;|Yes| A
+    D3 --&gt;|Yes| A
+    classDef default fill:transparent,stroke-width:1.5px
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>Regarding the choice of domain registrar, I would favour European companies, taking into account reputation, privacy, security and pricing. One important consideration for me is the separation of concerns. Many domain registrars offer free e-mail hosting with a domain registration, so there is a temptation. However, keeping the two separate makes it easier to switch e-mail providers if you are unsatisfied with the service.</p>
+<p>I now have to make sure I renew my domain. I would also use an e-mail address outside that domain for account recovery at the registrar. Otherwise, how would I recover access if the domain itself stopped working?</p>
+</section>
+<section id="dns-configuration" class="level2">
+<h2 class="anchored" data-anchor-id="dns-configuration">DNS configuration</h2>
+<p>I don’t want to repeat what is readily available in tutorials, so I’ll briefly mention a few terms.</p>
+<p><code>NS</code> records specify the authoritative name servers for your domain. If you transfer to another registrar, check whether your current DNS hosting will continue.</p>
+<p><code>MX</code> records specify the mail servers responsible for receiving e-mails for your domain. If you change e-mail providers, update these records accordingly.</p>
+<p>A <code>CNAME</code> record makes one hostname an alias for another. Your e-mail provider may ask you to add one for DKIM.</p>
+<p><code>TXT</code> records hold text. Three terms you will come across when configuring these records for e-mail are SPF, DKIM and DMARC.</p>
+<ul>
+<li><strong>SPF</strong> (Sender Policy Framework) lets a receiving server check whether the sending server is authorized to send e-mail for the domain in the envelope sender address.</li>
+<li><strong>DKIM</strong> (DomainKeys Identified Mail) lets the receiving server verify a domain’s signature on a message using a public key published in DNS. The CNAME mentioned above can point to the provider’s TXT record containing that key.</li>
+<li><strong>DMARC</strong> (Domain-based Message Authentication, Reporting and Conformance) ties these checks to the domain you see in the <code>From</code> address. At least one check must pass for a domain that aligns with the one in <code>From</code>.</li>
+</ul>
+<p>I would start with <code>p=none</code> in the DMARC record and request aggregate reports to check that my legitimate e-mails pass. I would then consider asking receiving servers to treat messages that fail DMARC as suspicious (<code>p=quarantine</code>) or reject them (<code>p=reject</code>). The receiving server ultimately decides how to handle them.</p>
+</section>
+<section id="identity-architecture" class="level2">
+<h2 class="anchored" data-anchor-id="identity-architecture">Identity architecture</h2>
+<p>Once the domain is acquired and configured, the next step is to decide how you are going to use it. One benefit of having a custom domain is that you can use multiple aliases. These help with e-mail management and allow you to retire an alias if it starts receiving spam.</p>
+<p>There is, of course, a limit to the privacy they offer. How difficult would it be to associate two addresses with each other if they both ended in <code>@doe.gr</code>?</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Use</th>
+<th>Number of addresses</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Personal and professional correspondence</td>
+<td>1</td>
+<td>Family, friends, CV, accountant, lawyer, employer platforms</td>
+</tr>
+<tr class="even">
+<td>Public-facing</td>
+<td>1</td>
+<td>Website, LinkedIn, GitHub</td>
+</tr>
+<tr class="odd">
+<td>Area-specific</td>
+<td>5–10</td>
+<td>Banks, medical clinics</td>
+</tr>
+<tr class="even">
+<td>Platform- or service-specific</td>
+<td>Varies</td>
+<td>Shopping platforms, streaming services</td>
+</tr>
+</tbody>
+</table>
+<p>The address you use for personal and professional correspondence is the one people you know have in their contact lists. The rest of the aliases are mainly for receiving e-mails, although you would occasionally need to send e-mails from them too.</p>
+<p>I suggest being consistent with the identities you use. If I register with an online shop using <code>shop@doe.gr</code>, I would also use that address to contact customer support. It wouldn’t make much sense to expose my primary address for a support ticket, and it might also confuse the person at the other end.</p>
+<p>To support this architecture, you need an e-mail provider that lets you create as many aliases as you need and send e-mails from them. I would avoid a catch-all address, as it would make it harder to retire an alias. You also need an e-mail client that supports multiple identities and makes it easy to pick the right one.</p>
+<p>Regarding the mailbox, I would create a folder for each area (e.g.&nbsp;“Banking”, “Health” and “Subscriptions”), an “Action” folder for e-mails linked to tasks and an “Admin” folder for notifications and alerts.</p>
+<p>I would use filters to sort e-mails by area, regardless of whether the alias is area-specific or platform-specific. For instance, an e-mail sent to <code>spotify@doe.gr</code> would end up in “Subscriptions”, just like one sent to <code>subscriptions@doe.gr</code>. I would manually classify all the other e-mails in my “Inbox”.</p>
+<p>Now, suppose I receive a notification from Spotify about a login from another device. Was it me? If so, I would move the notification from “Subscriptions” to “Admin”. If not, I would look into it immediately.</p>
+<p>The goal here is to have an empty “Inbox” at the beginning of each day. Of course, I would also review the e-mails in the area folders and move any that require further action to “Action”.</p>
+<div class="mail-figure">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+    subgraph Automatic["Automatic sorting"]
+        AA["Area alias"] --&gt; F["Relevant area folder"]
+        PA["Platform alias"] --&gt; F
+        O["Other address"] --&gt; I["Inbox"]
+    end
+    F --&gt; R["Manual review"]
+    I --&gt; R
+    R --&gt; M{"Action needed?"}
+    M --&gt;|Yes| A["Action"]
+    M --&gt;|No| K{"File where?"}
+    K --&gt;|Notification or alert| AD["Admin"]
+    K --&gt;|By area| B["Area folder"]
+    K --&gt;|For reference| AR["Archive"]
+    K --&gt;|Discard| T["Trash"]
+    classDef default fill:transparent,stroke-width:1.5px
+    style Automatic fill:transparent,stroke-width:1px
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="cryptographic-identity-and-key-management" class="level2">
+<h2 class="anchored" data-anchor-id="cryptographic-identity-and-key-management">Cryptographic identity and key management</h2>
+<p>The picture would be incomplete if I didn’t consider cryptography. A digital signature lets the recipient check that a message was signed with the expected key and that its contents haven’t been altered. Encryption keeps the contents private.</p>
+<p>OpenPGP is the standard and GnuPG (GPG) is one implementation of it. I’m just going to give my take on what I consider a reasonable compromise between privacy and usability.</p>
+<p>GPG key management can become complicated. From printed offline primary keys to multiple subkeys, there are several different strategies. This can be discouraging for non-experts or simply for people who don’t want to spend much time thinking about it.</p>
+<p>I would go with the following setup.</p>
+<ol type="1">
+<li>One offline primary key, used for certification. I would keep an encrypted copy of the private primary key and the private subkeys on each of two USB devices. Ideally, those devices would be stored in different places.</li>
+<li>One OpenPGP-capable YubiKey holding the signing and encryption subkeys. I would also store an authentication subkey on it, although I don’t need it for e-mail.</li>
+<li>The public key on the computer, along with GnuPG’s references to the subkeys on the YubiKey.</li>
+<li>An e-mail client that can work with GnuPG. In this setup, Thunderbird uses GnuPG for signing and decryption and its own public keyring for encryption and signature verification.</li>
+</ol>
+<p>I would check that I could restore the keys from both backups before transferring the subkeys to the YubiKey and removing the private key material from the laptop. After all, a new encryption subkey wouldn’t decrypt old e-mails encrypted solely to the previous one.</p>
+<div class="mail-figure">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+    subgraph Offline["Encrypted offline backups"]
+        direction TB
+        U1["USB 1 · Primary key and subkeys"]
+        U2["USB 2 · Same keys"]
+    end
+    subgraph YK["Subkeys on the YubiKey"]
+        direction TB
+        S["Signing"]
+        E["Encryption"]
+        A["Authentication (optional)"]
+    end
+    subgraph PC["Computer"]
+        direction TB
+        M["Thunderbird"]
+        G["GnuPG with card references"]
+        P["Public keys"]
+        M &lt;--&gt;|Signing and decryption| G
+        M --- P
+    end
+    Offline -.-&gt;|Transfer subkeys only| YK
+    YK &lt;--&gt;|Private-key operations| PC
+    classDef default fill:transparent,stroke-width:1.5px
+    style Offline fill:transparent,stroke-width:1px
+    style YK fill:transparent,stroke-width:1px
+    style PC fill:transparent,stroke-width:1px
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>I would associate my key only with my primary e-mail address. As I mentioned before, this is the one I mainly use for sending e-mails. A single key can have multiple User IDs, so I wouldn’t need a separate subkey for each alias. However, publishing all those addresses together on the same key would defeat the purpose of keeping them separate.</p>
+<p>The trade-off is that I wouldn’t normally sign or encrypt messages sent from my other addresses. Since I mostly use them to receive e-mails from platforms or people I don’t know, this seems acceptable to me.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Over the years, I’ve experimented with different e-mail and cryptography setups as well as domain names. There is no perfect strategy and different people have different needs. My needs were and still are the following.</p>
+<ol type="1">
+<li>Having a persistent personal digital identity that I control.</li>
+<li>Protecting this identity as much as possible.</li>
+<li>Spending a reasonable amount of time on administration.</li>
+<li>Using cryptography without pretending I’m an expert in it.</li>
+<li>Using services that do one thing and do it well (see the Unix philosophy) and separating responsibilities among them.</li>
+<li>Keeping the overall solution elegant.</li>
+</ol>
+<p>Changing e-mail providers would still involve moving my e-mails, recreating my aliases and filters and updating my DNS records. As far as my friends, my accountant and my bank are concerned, nothing would change.</p>
+<p>I hope you find this article useful for your own setup.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><a href="https://support.mozilla.org/en-US/kb/openpgp-thunderbird-howto-and-faq">Thunderbird — OpenPGP HOWTO and FAQ</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Unix_philosophy">Wikipedia — Unix philosophy</a></li>
+<li><a href="https://github.com/drduh/YubiKey-Guide">drduh — YubiKey Guide</a></li>
+<li><a href="https://gnupg.org/documentation/manuals/gnupg/GPG-Commands.html">GnuPG — GPG Commands</a></li>
+<li><a href="https://en.wikipedia.org/wiki/List_of_DNS_record_types">Wikipedia — List of DNS record types</a></li>
+</ul>
+
+
+</section>
+
+ ]]></description>
+  <category>Engineering</category>
+  <category>Security</category>
+  <category>Privacy</category>
+  <guid>https://lamprou.eu/articles/email-infrastructure.html</guid>
+  <pubDate>Mon, 28 Dec 2026 22:00:00 GMT</pubDate>
+  <media:content url="https://lamprou.eu/articles/images/email-infrastructure.jpg" medium="image" type="image/jpeg"/>
+</item>
 <item>
   <title>Thoughts on domain experts</title>
   <dc:creator>Georgios Lamprou</dc:creator>

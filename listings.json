@@ -2,6 +2,7 @@
   {
     "listing": "/articles/index.html",
     "items": [
+      "/articles/email-infrastructure.html",
       "/articles/thoughts-on-domain-experts.html"
     ]
   }

@@ -2,18 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://lamprou.eu/index.html</loc>
-    <lastmod>2026-07-30T13:09:19.252Z</lastmod>
+    <lastmod>2026-12-23T13:02:56.858Z</lastmod>
   </url>
   <url>
     <loc>https://lamprou.eu/articles/index.html</loc>
-    <lastmod>2026-07-30T14:19:31.128Z</lastmod>
+    <lastmod>2026-12-23T13:02:56.858Z</lastmod>
   </url>
   <url>
     <loc>https://lamprou.eu/about/index.html</loc>
-    <lastmod>2026-07-30T13:09:19.252Z</lastmod>
+    <lastmod>2026-12-23T13:02:56.858Z</lastmod>
+  </url>
+  <url>
+    <loc>https://lamprou.eu/articles/email-infrastructure.html</loc>
+    <lastmod>2026-12-29T15:56:46.768Z</lastmod>
   </url>
   <url>
     <loc>https://lamprou.eu/articles/thoughts-on-domain-experts.html</loc>
-    <lastmod>2026-07-30T14:02:39.899Z</lastmod>
+    <lastmod>2026-12-23T13:02:56.858Z</lastmod>
   </url>
 </urlset>
